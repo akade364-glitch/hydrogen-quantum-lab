@@ -12,11 +12,15 @@
 - [x] **المرحلة 2:** محرك Three.js WebGL2 (سحابة 30,000 نقطة، GLSL shader بألوان الطور + / -، Bloom نصفي الدقة، Particle Morphing، المقطع العرضي المستمر، تيار الاحتمال الاختياري، وضع بور)
 - [x] **المرحلة 3:** الواجهة العربية RTL المتوافقة مع اللمس والهاتف ولوحة القراءات الحية وبطاقة المقارنة العلمية والمراجع
   - البناء: `vite build` نجح خلال 1.86s بلا أخطاء (`index.js`: 147.17 kB gzip، `index.css`: 2.98 kB gzip).
-- [/] **المرحلة 4:** اختبار Playwright آلي (هاتف + سطح مكتب) + مراجعة بصرية + النشر على `gh-pages` + التحقق من HTTP 200
+- [x] **المرحلة 4:** اختبار Playwright آلي (هاتف + سطح مكتب) + مراجعة بصرية + النشر على `gh-pages` + التحقق من HTTP 200
+  - `main`: `a6a120b` (وسيتبع هذا التحديث التوثيقي) · `gh-pages`: `c37c29a`
+  - الحالة الحية: `https://akade364-glitch.github.io/hydrogen-quantum-lab/` (`HTTP/2 200`, `content-length: 15284`, `status: "built"`)
+  - Playwright حي (`android_mobile_390x844` + `desktop_1280x800`): `PASS` بصفر `pageErrors` وصفر `consoleErrors` و`usingBloom: true` و`30,000` نقطة.
+  - سلامة `Skills_Library`: نظيف تماماً (لم يُلمَس أي ملف).
 
 ## القرارات المعمارية
 
-- تقنية خفيفة: Vanilla ES Modules + `three` + `vite` (بلا React/Tailwind التزاماً بـ `ponytail` وسرعة 60fps على Android).
+- تقنية خفيفة: Vanilla ES Modules + `three` (`0.184.0`) + `vite` (`6.4.6`) بلا React/Tailwind التزاماً بـ `ponytail` وسرعة 60fps على Android.
 - أخذ العينات: Separable Inverse-CDF بـ Common Random Numbers ثابتة البذرة (`30,000` نقطة) لضمان دقة التوزيع وانتقال Morphing ناعم دون قفز عشوائي.
 - الإحداثيات: ربط محور الفيزياء `+z` بمحور Three.js `+Y` (نظام يميني متوافق).
-- نقطة التوقف الحالية: جارٍ إنشاء ملفات المرحلة 1 وتثبيت الحزم.
+- نقطة التوقف الحالية: **مكتمل بالكامل ومُتحقَّق حيّاً على GitHub Pages.**

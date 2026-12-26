@@ -68,17 +68,23 @@ const VERTEX_SHADER = /* glsl */ `
     float sliceBoost = 1.0;
     if (uSliceAmount > 0.005) {
       float proj = dot(pos, uSliceNormal);
-      float frontCut = uSliceBound * 2.0;
-      float backCut = -uSliceBound * 2.0;
+      float boundMax = uSliceBound * 1.25;
+      float halfMin = max(0.45, uSliceBound * 0.075);
+      float frontCut = boundMax;
+      float backCut = -boundMax;
 
       if (uSliceAmount <= 0.5) {
-        frontCut = mix(uSliceBound * 1.05, 0.0, uSliceAmount * 2.0);
+        // 0% -> 50%: sweep front clipping plane smoothly from outside to nucleus (exact hemisphere cutaway)
+        float t = uSliceAmount * 2.0;
+        frontCut = mix(boundMax, 0.0, t);
+        backCut = -boundMax;
+        sliceBoost = 1.0 + 0.25 * t;
       } else {
+        // 50% -> 100%: smoothly narrow into a thin central slab centered on nucleus
         float t = (uSliceAmount - 0.5) * 2.0;
-        float halfThick = mix(uSliceBound * 0.58, max(0.35, uSliceBound * 0.06), t);
-        frontCut = halfThick;
-        backCut = -halfThick;
-        sliceBoost = 1.0 + 0.85 * t;
+        frontCut = mix(0.0, halfMin, t);
+        backCut = mix(-boundMax, -halfMin, t);
+        sliceBoost = 1.25 + 1.05 * t;
       }
 
       if (proj > frontCut || proj < backCut) {

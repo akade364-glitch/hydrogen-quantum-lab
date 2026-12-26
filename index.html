@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="description" content="مختبر ذرة الهيدروجين الكمومية 3D الحقيقية باستخدام دوال الموجة |ψ_{n,l,m}|² وثوابت NIST CODATA 2022 ومقارنة نموذج بور المدرسي." />
+  <title>مختبر ذرة الهيدروجين الكمومية 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <canvas id="quantum-canvas" aria-label="مشهد ذرة الهيدروجين ثلاثي الأبعاد"></canvas>
+
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="brand-row">
+        <div class="brand-title-wrap">
+          <h1 class="brand-title">مختبر ذرة الهيدروجين الكمومية</h1>
+          <span id="orbital-badge" class="orbital-badge mono-ltr" aria-live="polite">2p<sub>z</sub></span>
+        </div>
+        <button id="btn-info" type="button" class="icon-btn" aria-expanded="false" aria-controls="info-card">
+          <span aria-hidden="true">i</span>
+          <span class="btn-label-sm">المراجع</span>
+        </button>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="اختيار النموذج">
+        <button type="button" class="mode-btn is-active" data-mode="quantum" role="tab" aria-selected="true">
+          النموذج الكمومي الحقيقي 3D
+        </button>
+        <button type="button" class="mode-btn" data-mode="bohr" role="tab" aria-selected="false">
+          نموذج بور المدرسي المبسّط
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact floating legend & scale bar -->
+    <div class="viewport-meta" aria-hidden="false">
+      <div class="phase-legend" id="phase-legend">
+        <span class="legend-item"><i class="dot dot-pos"></i><span class="mono-ltr">+ψ</span> طور موجب</span>
+        <span class="legend-item"><i class="dot dot-neg"></i><span class="mono-ltr">−ψ</span> طور سالب</span>
+        <span class="legend-item"><i class="dot dot-nuc"></i>النواة</span>
+      </div>
+      <div class="scale-bar-wrap" id="scale-bar-wrap">
+        <div class="scale-line" id="scale-line" style="width: 72px;"></div>
+        <span class="scale-label mono-ltr" id="scale-label">2.65 Å (5 a₀)</span>
+      </div>
+    </div>
+
+    <!-- Bohr educational banner (shown automatically when switching to Bohr mode) -->
+    <aside id="bohr-banner" class="bohr-banner" hidden role="note" aria-live="polite">
+      <div class="bohr-banner-head">
+        <strong>تنبيه علمي: نموذج بور تقريب مدرسي فقط</strong>
+        <button id="btn-bohr-banner-close" type="button" class="close-mini" aria-label="إغلاق التنبيه">×</button>
+      </div>
+      <p>
+        يعطي طاقة المستويات <span class="mono-ltr">E<sub>n</sub></span> للهيدروجين فقط، لكن الإلكترون لا يدور في مسار دائري محدد (مبدأ عدم اليقين لهايزنبرغ <span class="mono-ltr">Δx·Δp ≥ ħ/2</span> وانهيار إشعاع لارمور الكلاسيكي). الحقيقة هي سحابة الاحتمال <span class="mono-ltr">|ψ<sub>n,l,m</sub>|²</span>.
+      </p>
+      <button id="btn-bohr-details" type="button" class="link-btn">عرض المقارنة الكاملة والمعادلات والمراجع</button>
+    </aside>
+
+    <!-- Optional probability current notice -->
+    <div id="current-note" class="current-note" hidden role="status" aria-live="polite">
+      حالة ذاتية معقدة لـ <span class="mono-ltr">L<sub>z</sub></span>: يتدفق تيار الاحتمال <span class="mono-ltr">J<sub>φ</sub> ∝ (m / r sinθ)|ψ|²</span> مع ثبات التوزيع <span class="mono-ltr">|ψ|²</span> — دون مسار كلاسيكي للإلكترون.
+    </div>
+
+    <!-- Bottom Control Sheet (Mobile) / Right Docked Instrument Panel (Desktop) -->
+    <section id="control-panel" class="control-panel" aria-label="أدوات التحكم والقراءات الفيزيائية">
+      <button id="btn-toggle-sheet" type="button" class="sheet-handle" aria-expanded="true" aria-controls="panel-body">
+        <span class="handle-bar"></span>
+        <span class="handle-text" id="sheet-toggle-label">إخفاء لوحة التحكم</span>
+      </button>
+
+      <div id="panel-body" class="panel-body">
+        <!-- Quick iconic orbital presets -->
+        <div class="preset-row" role="group" aria-label="مدارات سريعة">
+          <button type="button" class="preset-chip" data-n="1" data-l="0" data-m="0"><span class="mono-ltr">1s</span></button>
+          <button type="button" class="preset-chip" data-n="2" data-l="0" data-m="0"><span class="mono-ltr">2s</span></button>
+          <button type="button" class="preset-chip is-active" data-n="2" data-l="1" data-m="0"><span class="mono-ltr">2p<sub>z</sub></span></button>
+          <button type="button" class="preset-chip" data-n="2" data-l="1" data-m="1"><span class="mono-ltr">2p<sub>x</sub></span></button>
+          <button type="button" class="preset-chip" data-n="3" data-l="2" data-m="0"><span class="mono-ltr">3d<sub>z²</sub></span></button>
+          <button type="button" class="preset-chip" data-n="3" data-l="2" data-m="-2"><span class="mono-ltr">3d<sub>xy</sub></span></button>
+          <button type="button" class="preset-chip" data-n="4" data-l="3" data-m="0"><span class="mono-ltr">4f<sub>z³</sub></span></button>
+          <button type="button" class="preset-chip" data-n="4" data-l="3" data-m="-2"><span class="mono-ltr">4f<sub>xyz</sub></span></button>
+        </div>
+
+        <!-- Touch-friendly sliders -->
+        <div class="sliders-grid">
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <label for="slider-n">العدد الكمومي الرئيسي (<span class="mono-ltr">n</span>)</label>
+              <output id="val-n" for="slider-n" class="slider-val mono-ltr">2</output>
+            </div>
+            <input id="slider-n" type="range" min="1" max="4" step="1" value="2" />
+          </div>
+
+          <div class="slider-item" id="group-l">
+            <div class="slider-label-row">
+              <label for="slider-l">العدد المداري (<span class="mono-ltr">l</span>) <small id="bohr-l-hint" class="inline-hint" hidden>غير موجود في بور</small></label>
+              <output id="val-l" for="slider-l" class="slider-val mono-ltr">1</output>
+            </div>
+            <input id="slider-l" type="range" min="0" max="1" step="1" value="1" />
+          </div>
+
+          <div class="slider-item" id="group-m">
+            <div class="slider-label-row">
+              <label for="slider-m">العدد المغناطيسي (<span class="mono-ltr">m</span>)</label>
+              <output id="val-m" for="slider-m" class="slider-val mono-ltr">0</output>
+            </div>
+            <input id="slider-m" type="range" min="-1" max="1" step="1" value="0" />
+          </div>
+
+          <div class="slider-item" id="group-slice">
+            <div class="slider-label-row">
+              <label for="slider-slice">مقطع عرضي (<span class="mono-ltr">Cross-Section</span>)</label>
+              <output id="val-slice" for="slider-slice" class="slider-val mono-ltr">0% · كامل 3D</output>
+            </div>
+            <input id="slider-slice" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- Secondary controls -->
+        <div class="action-row">
+          <button id="btn-current" type="button" class="action-btn" aria-pressed="false" disabled>
+            <span id="current-btn-text">تيار الاحتمال J<sub>φ</sub> (يتطلب m≠0)</span>
+          </button>
+          <button id="btn-play-pause" type="button" class="action-btn action-compact" aria-pressed="false">إيقاف</button>
+          <button id="btn-reset-cam" type="button" class="action-btn action-compact">إعادة</button>
+        </div>
+
+        <!-- Live physics readouts -->
+        <div class="telemetry-grid" aria-label="القراءات الفيزيائية الحية">
+          <div class="metric-card">
+            <span class="metric-label">طاقة المستوى <span class="mono-ltr">E<sub>n</sub></span></span>
+            <strong id="readout-energy" class="metric-val mono-ltr">-3.4014 eV</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">الزخم الزاوي <span class="mono-ltr">L = √(l(l+1))ħ</span></span>
+            <strong id="readout-momentum" class="metric-val mono-ltr">1.4142 ħ</strong>
+            <span id="readout-momentum-si" class="metric-sub mono-ltr">1.4914×10⁻³⁴ J·s</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">العُقَد (قطرية / زاوية)</span>
+            <strong id="readout-nodes" class="metric-val">0 قطرية · 1 زاوية</strong>
+            <span id="readout-nodes-sub" class="metric-sub mono-ltr">n−l−1 = 0 | l = 1</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">الأكثر احتمالاً <span class="mono-ltr">r<sub>max</sub></span></span>
+            <strong id="readout-rmax" class="metric-val mono-ltr">2.1167 Å</strong>
+            <span id="readout-rmax-sub" class="metric-sub mono-ltr">4.0000 a₀</span>
+          </div>
+        </div>
+
+        <footer class="verified-footer">
+          <span class="verified-dot" aria-hidden="true"></span>
+          <span id="norm-badge" class="mono-ltr">∫|ψ|²dV = 1.000000 · 30,000 pts</span>
+          <span>·</span>
+          <span>NIST CODATA 2022</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Full Scientific Comparison & References Modal -->
+    <div id="info-card" class="info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="info-modal-backdrop" id="info-backdrop"></div>
+      <div class="info-modal-sheet">
+        <div class="info-modal-head">
+          <h2 id="info-modal-title">المقارنة العلمية والمعادلات والمراجع</h2>
+          <button id="btn-info-close" type="button" class="close-mini" aria-label="إغلاق البطاقة">×</button>
+        </div>
+
+        <div class="info-content">
+          <section>
+            <h3>لماذا نموذج بور المدرسي مجرد تقريب؟</h3>
+            <p>
+              نجح نموذج بور (1913) في تفسير طاقات الطيف الذري للهيدروجين <span class="mono-ltr">E<sub>n</sub> = −13.6057 / n² eV</span>، لكنه يفترض مدارات دائرية مسطحة لا تشرح شكل المدارات ثلاثية الأبعاد (<span class="mono-ltr">p, d, f</span>) ولا عدد الكم المغناطيسي ولا الروابط الكيميائية ولا الذرات متعددة الإلكترونات.
+            </p>
+          </section>
+
+          <section>
+            <h3>لماذا لا يدور الإلكترون في مسار محدد؟</h3>
+            <p>
+              وفق الفيزياء الكلاسيكية، الإلكترون المتسارع في مدار دائري يشع طاقة وينهار نحو النواة خلال قرابة <span class="mono-ltr">10⁻¹¹ s</span> (إشعاع لارمور). وكمومياً، يمنع مبدأ عدم اليقين لهايزنبرغ (<span class="mono-ltr">Δx·Δp ≥ ħ/2</span>) تحديد الموضع والسرعة بدقة تامة في آن واحد؛ لذا يُوصف الإلكترون بدالة موجية <span class="mono-ltr">ψ<sub>n,l,m</sub></span> وكثافة احتمال <span class="mono-ltr">|ψ|²</span>.
+            </p>
+          </section>
+
+          <section>
+            <h3>الطور الموجي (+ / −) وتيار الاحتمال</h3>
+            <p>
+              في المدارات الحقيقية (موجات واقفة)، يفصل اللون السماوي (<span class="mono-ltr">+ψ</span>) والعنبري (<span class="mono-ltr">−ψ</span>) إشارة الدالة الموجية عبر العُقَد القطرية والزاوية حيث ينعدم الاحتمال، ويكون تيار الاحتمال الكلي صفراً. وعند تفعيل <strong>تيار الاحتمال</strong> لحالات <span class="mono-ltr">m ≠ 0</span> المعقدة، يُظهر التطبيق دوران الطور المستقر <span class="mono-ltr">J<sub>φ</sub> = (ħm / m<sub>e</sub>r sinθ)|ψ|²</span> مع بقاء كثافة <span class="mono-ltr">|ψ|²</span> ثابتة زمنياً دون مسار كلاسيكي.
+            </p>
+          </section>
+
+          <section>
+            <h3>المعادلات والثوابت المعتمدة</h3>
+            <div class="equation-box mono-ltr">
+              ψ<sub>n,l,m</sub>(r,θ,φ) = R<sub>n,l</sub>(r) · Y<sub>l,m</sub>(θ,φ)<br />
+              R<sub>n,l</sub> ∝ e<sup>−ρ/2</sup> · ρ<sup>l</sup> · L<sub>n−l−1</sub><sup>(2l+1)</sup>(ρ), &nbsp; ρ = 2r / (n a₀)<br />
+              E<sub>n</sub> = −13.605693 / n² eV &nbsp;|&nbsp; L = √(l(l+1)) ħ
+            </div>
+            <ul class="ref-list">
+              <li><strong>NIST CODATA 2022:</strong> <span class="mono-ltr">a₀ = 0.529177 Å</span>، <span class="mono-ltr">R<sub>∞</sub>hc = 13.605693 eV</span>، <span class="mono-ltr">ħ = 1.054572×10⁻³⁴ J·s</span>.</li>
+              <li><strong>David J. Griffiths:</strong> <em>Introduction to Quantum Mechanics</em> (Ch. 4).</li>
+              <li><strong>OpenStax:</strong> <em>University Physics Vol. 3</em> (Atomic Structure).</li>
+              <li><strong>PhET:</strong> <em>Models of the Hydrogen Atom</em>.</li>
+            </ul>
+          </section>
+
+          <section class="disclosure-box">
+            <strong>حدود النموذج والافتراضات:</strong> معادلة شرودنغر غير النسبية لنواة نقطية ثابتة (لا تشمل تصحيح الكتلة المختزلة <span class="mono-ltr">≈ 0.054%</span> أو البنية الدقيقة المغزلية أو إزاحة لامب). حجم النواة المرسوم مكبّر بصرياً للوضوح مقارنةً بنصف قطر البروتون الحقيقي (<span class="mono-ltr">8.41×10⁻⁵ Å</span>).
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

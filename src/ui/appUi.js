@@ -14,10 +14,10 @@ function formatSciSI(value) {
 }
 
 function describeSlice(pct) {
-  if (pct <= 1) return `${pct}% · كامل 3D`;
-  if (pct < 45) return `${pct}% · قص أمامي`;
-  if (pct <= 55) return `${pct}% · نصف مقطع`;
-  return `${pct}% · شريحة عُقَد`;
+  if (pct <= 1) return `كامل (${pct}%)`;
+  if (pct < 45) return `قص أمامي (${pct}%)`;
+  if (pct <= 55) return `نصف مقطع (${pct}%)`;
+  return `شريحة عُقَد (${pct}%)`;
 }
 
 export function createAppUI(sceneController) {
@@ -75,7 +75,7 @@ export function createAppUI(sceneController) {
     if (isDesktop()) {
       sceneController.setVerticalOffsetFraction(0.0);
     } else {
-      sceneController.setVerticalOffsetFraction(sheetCollapsed ? 0.0 : 0.22);
+      sceneController.setVerticalOffsetFraction(sheetCollapsed ? 0.0 : 0.30);
     }
   }
 

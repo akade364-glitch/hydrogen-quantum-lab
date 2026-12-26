@@ -27,56 +27,57 @@
 
     <!-- Top HUD -->
     <header class="top-hud">
-      <div class="brand-row">
-        <div class="brand-title-wrap">
-          <h1 class="brand-title">مختبر ذرة الهيدروجين الكمومية</h1>
-          <span id="orbital-badge" class="orbital-badge mono-ltr" aria-live="polite">2p<sub>z</sub></span>
+      <div class="top-bar-group">
+        <div class="brand-row">
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">ذرة الهيدروجين الكمومية</h1>
+            <span id="orbital-badge" class="orbital-badge mono-ltr" aria-live="polite">2p<sub>z</sub></span>
+          </div>
+          <button id="btn-info" type="button" class="icon-btn" aria-expanded="false" aria-controls="info-card" aria-label="المقارنة العلمية والمراجع">
+            <span aria-hidden="true">i</span>
+            <span class="btn-label-sm">المراجع</span>
+          </button>
         </div>
-        <button id="btn-info" type="button" class="icon-btn" aria-expanded="false" aria-controls="info-card">
-          <span aria-hidden="true">i</span>
-          <span class="btn-label-sm">المراجع</span>
-        </button>
+
+        <div class="mode-switch" role="tablist" aria-label="اختيار النموذج">
+          <button type="button" class="mode-btn is-active" data-mode="quantum" role="tab" aria-selected="true">
+            الكمومي الحقيقي 3D
+          </button>
+          <button type="button" class="mode-btn" data-mode="bohr" role="tab" aria-selected="false">
+            بور المدرسي المبسّط
+          </button>
+        </div>
       </div>
 
-      <div class="mode-switch" role="tablist" aria-label="اختيار النموذج">
-        <button type="button" class="mode-btn is-active" data-mode="quantum" role="tab" aria-selected="true">
-          النموذج الكمومي الحقيقي 3D
-        </button>
-        <button type="button" class="mode-btn" data-mode="bohr" role="tab" aria-selected="false">
-          نموذج بور المدرسي المبسّط
-        </button>
+      <div class="viewport-meta" aria-hidden="false">
+        <div class="phase-legend" id="phase-legend">
+          <span class="legend-item"><i class="dot dot-pos"></i><span class="mono-ltr">+ψ</span> موجب</span>
+          <span class="legend-item"><i class="dot dot-neg"></i><span class="mono-ltr">−ψ</span> سالب</span>
+          <span class="legend-item"><i class="dot dot-nuc"></i>النواة</span>
+        </div>
+        <div class="scale-bar-wrap" id="scale-bar-wrap">
+          <div class="scale-line" id="scale-line" style="width: 72px;"></div>
+          <span class="scale-label mono-ltr" id="scale-label">2.65 Å (5 a₀)</span>
+        </div>
+      </div>
+
+      <!-- Bohr educational banner (shown automatically when switching to Bohr mode) -->
+      <aside id="bohr-banner" class="bohr-banner" hidden role="note" aria-live="polite">
+        <div class="bohr-banner-head">
+          <strong>تقريب مدرسي: لا يدور الإلكترون في مسار دائري محدد</strong>
+          <button id="btn-bohr-banner-close" type="button" class="close-mini" aria-label="إغلاق التنبيه">×</button>
+        </div>
+        <p>
+          يعطي بور <span class="mono-ltr">E<sub>n</sub></span> فقط، لكن مبدأ هايزنبرغ (<span class="mono-ltr">Δx·Δp ≥ ħ/2</span>) وإشعاع لارمور ينفيان المسار الكلاسيكي؛ الحقيقة هي <span class="mono-ltr">|ψ|²</span>.
+          <button id="btn-bohr-details" type="button" class="link-btn">المعادلات والمراجع</button>
+        </p>
+      </aside>
+
+      <!-- Optional probability current notice -->
+      <div id="current-note" class="current-note" hidden role="status" aria-live="polite">
+        حالة ذاتية معقدة لـ <span class="mono-ltr">L<sub>z</sub></span>: يتدفق تيار الاحتمال <span class="mono-ltr">J<sub>φ</sub> ∝ (m / r sinθ)|ψ|²</span> مع ثبات <span class="mono-ltr">|ψ|²</span> — دون مسار كلاسيكي.
       </div>
     </header>
-
-    <!-- Compact floating legend & scale bar -->
-    <div class="viewport-meta" aria-hidden="false">
-      <div class="phase-legend" id="phase-legend">
-        <span class="legend-item"><i class="dot dot-pos"></i><span class="mono-ltr">+ψ</span> طور موجب</span>
-        <span class="legend-item"><i class="dot dot-neg"></i><span class="mono-ltr">−ψ</span> طور سالب</span>
-        <span class="legend-item"><i class="dot dot-nuc"></i>النواة</span>
-      </div>
-      <div class="scale-bar-wrap" id="scale-bar-wrap">
-        <div class="scale-line" id="scale-line" style="width: 72px;"></div>
-        <span class="scale-label mono-ltr" id="scale-label">2.65 Å (5 a₀)</span>
-      </div>
-    </div>
-
-    <!-- Bohr educational banner (shown automatically when switching to Bohr mode) -->
-    <aside id="bohr-banner" class="bohr-banner" hidden role="note" aria-live="polite">
-      <div class="bohr-banner-head">
-        <strong>تنبيه علمي: نموذج بور تقريب مدرسي فقط</strong>
-        <button id="btn-bohr-banner-close" type="button" class="close-mini" aria-label="إغلاق التنبيه">×</button>
-      </div>
-      <p>
-        يعطي طاقة المستويات <span class="mono-ltr">E<sub>n</sub></span> للهيدروجين فقط، لكن الإلكترون لا يدور في مسار دائري محدد (مبدأ عدم اليقين لهايزنبرغ <span class="mono-ltr">Δx·Δp ≥ ħ/2</span> وانهيار إشعاع لارمور الكلاسيكي). الحقيقة هي سحابة الاحتمال <span class="mono-ltr">|ψ<sub>n,l,m</sub>|²</span>.
-      </p>
-      <button id="btn-bohr-details" type="button" class="link-btn">عرض المقارنة الكاملة والمعادلات والمراجع</button>
-    </aside>
-
-    <!-- Optional probability current notice -->
-    <div id="current-note" class="current-note" hidden role="status" aria-live="polite">
-      حالة ذاتية معقدة لـ <span class="mono-ltr">L<sub>z</sub></span>: يتدفق تيار الاحتمال <span class="mono-ltr">J<sub>φ</sub> ∝ (m / r sinθ)|ψ|²</span> مع ثبات التوزيع <span class="mono-ltr">|ψ|²</span> — دون مسار كلاسيكي للإلكترون.
-    </div>
 
     <!-- Bottom Control Sheet (Mobile) / Right Docked Instrument Panel (Desktop) -->
     <section id="control-panel" class="control-panel" aria-label="أدوات التحكم والقراءات الفيزيائية">
@@ -102,7 +103,7 @@
         <div class="sliders-grid">
           <div class="slider-item">
             <div class="slider-label-row">
-              <label for="slider-n">العدد الكمومي الرئيسي (<span class="mono-ltr">n</span>)</label>
+              <label for="slider-n">العدد الرئيسي (<span class="mono-ltr">n</span>)</label>
               <output id="val-n" for="slider-n" class="slider-val mono-ltr">2</output>
             </div>
             <input id="slider-n" type="range" min="1" max="4" step="1" value="2" />
@@ -126,8 +127,8 @@
 
           <div class="slider-item" id="group-slice">
             <div class="slider-label-row">
-              <label for="slider-slice">مقطع عرضي (<span class="mono-ltr">Cross-Section</span>)</label>
-              <output id="val-slice" for="slider-slice" class="slider-val mono-ltr">0% · كامل 3D</output>
+              <label for="slider-slice">مقطع عرضي</label>
+              <output id="val-slice" for="slider-slice" class="slider-val">كامل (0%)</output>
             </div>
             <input id="slider-slice" type="range" min="0" max="100" step="1" value="0" />
           </div>

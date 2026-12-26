@@ -154,7 +154,7 @@ function makeAxisLabelSprite(text, colorHex) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = colorHex;
-  ctx.globalAlpha = 0.72;
+  ctx.globalAlpha = 0.48;
   ctx.fillText(text, size / 2, size / 2);
 
   const tex = new THREE.CanvasTexture(c);
@@ -162,10 +162,11 @@ function makeAxisLabelSprite(text, colorHex) {
   const mat = new THREE.SpriteMaterial({
     map: tex,
     transparent: true,
-    depthWrite: false
+    depthWrite: false,
+    opacity: 0.7
   });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(1.2, 1.2, 1);
+  sprite.scale.set(0.8, 0.8, 1);
   return sprite;
 }
 
@@ -280,10 +281,10 @@ export function createQuantumScene(canvas, callbacks = {}) {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      opacity: 0.9
+      opacity: 0.58
     })
   );
-  nucleusAura.scale.set(5.5, 5.5, 1);
+  nucleusAura.scale.set(3.2, 3.2, 1);
   nucleusGroup.add(nucleusCore, nucleusAura);
   scene.add(nucleusGroup);
 
@@ -485,12 +486,12 @@ export function createQuantumScene(canvas, callbacks = {}) {
       baseQuantumOpacity *= 0.86;
     }
     cloudMat.uniforms.uSliceBound.value = visualRadius;
-    const axLen = Math.max(4.0, visualRadius * 1.08);
+    const axLen = Math.max(4.0, visualRadius * 0.96);
     axesGroup.scale.setScalar(axLen);
-    labelX.position.set(axLen * 1.09, 0, 0);
-    labelY.position.set(0, 0, -axLen * 1.09);
-    labelZ.position.set(0, axLen * 1.09, 0);
-    const labelScale = Math.max(0.75, axLen * 0.11);
+    labelX.position.set(axLen * 0.95, 0, 0);
+    labelY.position.set(0, 0, -axLen * 0.95);
+    labelZ.position.set(0, axLen * 0.95, 0);
+    const labelScale = Math.max(0.55, axLen * 0.045);
     labelX.scale.set(labelScale, labelScale, 1);
     labelY.scale.set(labelScale, labelScale, 1);
     labelZ.scale.set(labelScale, labelScale, 1);
@@ -498,18 +499,21 @@ export function createQuantumScene(canvas, callbacks = {}) {
 
   function computeRecommendedDistance() {
     const aspect = camera.aspect;
-    const aspectBoost = aspect < 0.85 ? 1.0 / Math.max(0.58, aspect) : 1.0;
+    const aspectBoost = aspect < 0.85 ? 1.0 / Math.max(0.52, aspect) : 1.0;
     if (state.mode === 'bohr') {
-      const targetR = Math.max(state.n * state.n, 4.0);
-      return Math.min(110, Math.max(12.0, targetR * 2.95 * aspectBoost * 0.92));
+      const targetR = Math.max(state.n * state.n, 5.0);
+      return Math.min(115, Math.max(14.0, targetR * 2.55 * aspectBoost));
     }
-    return Math.min(120, Math.max(8.5, state.visualRadiusA0 * 2.48 * aspectBoost));
+    return Math.min(130, Math.max(9.0, state.visualRadiusA0 * 2.35 * aspectBoost));
+  }
+
+  function getDesiredTargetY(dist) {
+    return -state.verticalOffsetFraction * dist * 0.24;
   }
 
   function applyVerticalOffset() {
-    const dist = camera.position.distanceTo(controls.target);
-    const targetY = -state.verticalOffsetFraction * dist * 0.42;
-    controls.target.set(0, targetY, 0);
+    const dist = camDistanceGoal ?? camera.position.distanceTo(controls.target);
+    controls.target.set(0, getDesiredTargetY(dist), 0);
   }
 
   function snapshotCurrentCloudIntoStart() {
@@ -732,14 +736,17 @@ export function createQuantumScene(canvas, callbacks = {}) {
     }
     updateBohrTrail(state.n * state.n);
 
-    // Smooth camera distance easing on orbital level change
+    // Smooth camera distance & vertical framing easing on orbital level change
     if (camDistanceGoal !== null) {
       const offset = camera.position.clone().sub(controls.target);
       const currDist = offset.length();
-      const nextDist = currDist + (camDistanceGoal - currDist) * Math.min(1, dt * 4.5);
+      const nextDist = currDist + (camDistanceGoal - currDist) * Math.min(1, dt * 6.0);
+      const desiredY = getDesiredTargetY(nextDist);
+      controls.target.y += (desiredY - controls.target.y) * Math.min(1, dt * 6.0);
       offset.setLength(nextDist);
       camera.position.copy(controls.target).add(offset);
-      if (Math.abs(nextDist - camDistanceGoal) < 0.08) {
+      if (Math.abs(nextDist - camDistanceGoal) < 0.08 && Math.abs(controls.target.y - desiredY) < 0.05) {
+        controls.target.y = desiredY;
         camDistanceGoal = null;
       }
     }
@@ -755,11 +762,11 @@ export function createQuantumScene(canvas, callbacks = {}) {
       sliceRing.scale.setScalar(Math.max(2.0, state.visualRadiusA0 * 0.98));
     }
 
-    // Keep proton nucleus crisp and visible regardless of zoom level
+    // Keep proton nucleus crisp and subtle so nodal planes and inner s-shells stay clear
     const camDist = camera.position.distanceTo(controls.target);
-    const nucRadius = Math.max(0.08, Math.min(0.45, camDist * 0.009));
+    const nucRadius = Math.max(0.06, Math.min(0.28, camDist * 0.0055));
     nucleusCore.scale.setScalar(nucRadius);
-    nucleusAura.scale.set(nucRadius * 11, nucRadius * 11, 1);
+    nucleusAura.scale.set(nucRadius * 6.0, nucRadius * 6.0, 1);
 
     // Render with safe fallback if EffectComposer throws
     if (useComposer && composer) {

@@ -50,7 +50,8 @@ def decode_png_rgb(png_bytes):
         from PIL import Image  # type: ignore
 
         img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
-        return img.size[0], img.size[1], list(img.getdata())
+        data = img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()
+        return img.size[0], img.size[1], list(data)
     except Exception:
         pass
 
@@ -165,19 +166,19 @@ def run_suite_for_viewport(browser, label, context_kwargs, is_mobile_vp):
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     page.on(
         "console",
-        lambda msg: console_errors.append(msg.text)
-        if msg.type == "error" and "fonts.g" not in msg.text
+        lambda msg: console_errors.append(f"{msg.text} [{msg.location.get('url', '')}]")
+        if msg.type == "error" and "fonts.g" not in msg.location.get("url", "")
         else None,
     )
 
-    # Abort external font fetches to avoid stalling headless verification offline
+    # Fulfill external font fetches with empty CSS so headless offline runs do not trigger ERR_FAILED
     page.route(
         "**://fonts.googleapis.com/**",
-        lambda route: route.abort(),
+        lambda route: route.fulfill(status=200, content_type="text/css", body=""),
     )
     page.route(
         "**://fonts.gstatic.com/**",
-        lambda route: route.abort(),
+        lambda route: route.fulfill(status=200, body=b""),
     )
 
     resp = page.goto(PREVIEW_URL, wait_until="domcontentloaded", timeout=20000)
@@ -274,12 +275,16 @@ def run_suite_for_viewport(browser, label, context_kwargs, is_mobile_vp):
     assert "-13.6057" in page.locator("#readout-energy").inner_text()
 
     # 4. Bohr comparison mode & scientific references modal
+    page.locator('.preset-chip[data-n="2"][data-l="0"][data-m="0"]').click()
+    wait_frames(page, count=6, extra_ms=300)
     page.locator('.mode-btn[data-mode="bohr"]').click()
-    wait_frames(page, count=10, extra_ms=500)
+    wait_frames(page, count=22, extra_ms=700)
     assert page.evaluate("() => window.__QUANTUM_LAB__.state.mode === 'bohr'")
     assert page.locator("#bohr-banner").is_visible(), f"{label}: Bohr banner must show in Bohr mode"
     if is_mobile_vp:
         page.screenshot(path="/tmp/hql_mobile_bohr.png")
+    else:
+        page.screenshot(path="/tmp/hql_desktop_bohr.png")
 
     page.locator("#btn-bohr-details").click()
     page.wait_for_timeout(150)

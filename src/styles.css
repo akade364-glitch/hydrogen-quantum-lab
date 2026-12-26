@@ -66,11 +66,14 @@ body {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
 }
 
-.top-hud > * {
+.top-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   pointer-events: auto;
 }
 
@@ -79,7 +82,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 12px;
+  padding: 6px 10px;
   background: var(--surface-glass);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -96,12 +99,10 @@ body {
 
 .brand-title {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .orbital-badge {
@@ -111,7 +112,7 @@ body {
   background: rgba(56, 189, 248, 0.14);
   border: 1px solid rgba(56, 189, 248, 0.42);
   color: var(--accent-pos);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
 }
 
@@ -119,14 +120,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 9px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background: rgba(30, 41, 59, 0.55);
   color: var(--text-primary);
   font-family: var(--font-ar);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -146,7 +147,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  padding: 4px;
+  padding: 3px;
   background: var(--surface-glass);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -155,8 +156,8 @@ body {
 }
 
 .mode-btn {
-  min-height: 34px;
-  padding: 5px 8px;
+  min-height: 32px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -165,6 +166,7 @@ body {
   font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
@@ -177,11 +179,6 @@ body {
 
 /* --- Viewport Meta (Legend + Scale Bar) --- */
 .viewport-meta {
-  position: fixed;
-  top: calc(max(10px, env(safe-area-inset-top)) + 98px);
-  right: 12px;
-  left: 12px;
-  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -192,12 +189,12 @@ body {
 .phase-legend {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 4px 9px;
+  gap: 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(5, 8, 17, 0.62);
+  background: rgba(5, 8, 17, 0.68);
   border: 1px solid rgba(148, 163, 184, 0.14);
-  font-size: 0.70rem;
+  font-size: 0.69rem;
   color: var(--text-secondary);
 }
 
@@ -231,10 +228,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
-  padding: 4px 8px;
+  gap: 2px;
+  padding: 3px 7px;
   border-radius: var(--radius-sm);
-  background: rgba(5, 8, 17, 0.56);
+  background: rgba(5, 8, 17, 0.60);
 }
 
 .scale-line {
@@ -245,64 +242,63 @@ body {
 }
 
 .scale-label {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   color: var(--text-secondary);
 }
 
 /* --- Bohr Banner & Current Note --- */
 .bohr-banner {
-  position: fixed;
-  top: calc(max(10px, env(safe-area-inset-top)) + 136px);
-  right: 12px;
-  left: 12px;
-  z-index: 18;
-  padding: 10px 12px;
+  pointer-events: auto;
+  padding: 7px 10px;
   border-radius: var(--radius-md);
-  background: rgba(24, 15, 16, 0.90);
+  background: rgba(24, 15, 16, 0.88);
   border: 1px solid rgba(251, 146, 60, 0.45);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  font-size: 0.78rem;
-  line-height: 1.5;
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
 
 .bohr-banner-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   color: #fdba74;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+}
+
+.bohr-banner .close-mini {
+  width: 22px;
+  height: 22px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
 }
 
 .bohr-banner p {
-  margin: 0 0 6px;
+  margin: 0;
   color: #f1f5f9;
 }
 
 .link-btn {
-  padding: 0;
+  padding: 0 4px 0 0;
   border: none;
   background: none;
   color: var(--accent-pos);
   font-family: var(--font-ar);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .current-note {
-  position: fixed;
-  top: calc(max(10px, env(safe-area-inset-top)) + 134px);
-  right: 12px;
-  left: 12px;
-  z-index: 14;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius-sm);
   background: rgba(12, 30, 48, 0.82);
   border: 1px solid rgba(56, 189, 248, 0.35);
-  font-size: 0.71rem;
-  line-height: 1.45;
+  font-size: 0.69rem;
+  line-height: 1.4;
   color: #bae6fd;
   pointer-events: none;
 }
@@ -557,10 +553,11 @@ input[type='range']:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 0.64rem;
+  gap: 5px;
+  font-size: 0.60rem;
   color: #64748b;
   padding-top: 2px;
+  white-space: nowrap;
 }
 
 .verified-dot {
@@ -686,9 +683,14 @@ input[type='range']:disabled {
     right: 20px;
     left: 368px;
     top: 18px;
+    gap: 10px;
+  }
+
+  .top-bar-group {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
   }
 
   .brand-row {
@@ -701,32 +703,19 @@ input[type='range']:disabled {
   }
 
   .mode-switch {
-    min-width: 390px;
+    min-width: 360px;
   }
 
   .mode-btn {
     font-size: 0.8rem;
   }
 
-  .viewport-meta {
-    top: 78px;
-    right: 20px;
-    left: 368px;
-  }
-
   .bohr-banner {
-    top: auto;
-    bottom: 20px;
-    right: 20px;
-    left: auto;
-    width: 440px;
+    max-width: 480px;
   }
 
   .current-note {
-    top: 118px;
-    right: 20px;
-    left: auto;
-    max-width: 460px;
+    max-width: 480px;
   }
 
   .control-panel {
@@ -779,18 +768,18 @@ input[type='range']:disabled {
   }
 }
 
-/* Narrow phones extra tweak */
-@media (max-width: 375px) {
+/* Compact phones (<= 430px) */
+@media (max-width: 430px) {
   .brand-title {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
   .btn-label-sm {
     display: none;
   }
   .mode-btn {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
   }
   .sliders-grid {
-    gap: 4px 8px;
+    gap: 4px 10px;
   }
 }
